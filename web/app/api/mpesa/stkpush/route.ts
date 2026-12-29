@@ -7,6 +7,11 @@ export async function POST(req: Request) {
 
         console.log('Initiating STK Push for:', phone, amount)
 
+        const passkey = process.env.MPESA_PASSKEY
+        if (!passkey?.trim()) {
+            return NextResponse.json({ error: 'Payment configuration missing' }, { status: 500 })
+        }
+
         // 1. Generate Access Token
         const auth = Buffer.from(`${process.env.MPESA_CONSUMER_KEY}:${process.env.MPESA_CONSUMER_SECRET}`).toString('base64')
 
@@ -24,7 +29,7 @@ export async function POST(req: Request) {
         // 2. Prepare STK Push Payload
         const timestamp = new Date().toISOString().replace(/[^0-9]/g, '').slice(0, 14)
         const shortcode = "174379" // Sandbox Shortcode
-        const passkey = "bfb279f9aa9bdbcf158e97dd71a467cd2e0c893059b10f78e6b72ada1ed2c919"
+
         const password = Buffer.from(shortcode + passkey + timestamp).toString('base64')
 
         // Format phone: 254...
